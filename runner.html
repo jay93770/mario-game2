@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Endless Runner</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(#87ceeb, #ffffff);
+      font-family: Arial;
+    }
+
+    #game {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #player {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: blue;
+      bottom: 60px;
+      left: 80px;
+      border-radius: 8px;
+    }
+
+    #ground {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 60px;
+      background: #3cb371;
+    }
+
+    .obstacle {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: red;
+      bottom: 60px;
+      right: -40px;
+    }
+
+    .coin {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: gold;
+      border-radius: 50%;
+      bottom: 120px;
+      right: -20px;
+    }
+
+    #score {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="score">Score: 0</div>
+
+<div id="game">
+  <div id="player"></div>
+  <div id="ground"></div>
+</div>
+
+<script>
+  const game = document.getElementById("game");
+  const player = document.getElementById("player");
+  const scoreText = document.getElementById("score");
+
+  let y = 60;
+  let velocityY = 0;
+  let jumping = false;
+  let speed = 6;
+  let score = 0;
+
+  function spawnObstacle() {
+    const obs = document.createElement("div");
+    obs.className = "obstacle";
+    game.appendChild(obs);
+
+    let x = window.innerWidth;
+
+    function move() {
+      x -= speed;
+      obs.style.right = x + "px";
+
+      if (x < window.innerWidth - 120 && x > window.innerWidth - 160 && y <= 80) {
+        alert("Game Over! Score: " + score);
+        location.reload();
+      }
+
+      if (x > -50) {
+        requestAnimationFrame(move);
+      } else {
+        obs.remove();
+      }
+    }
+    move();
+  }
+
+  function spawnCoin() {
+    const coin = document.createElement("div");
+    coin.className = "coin";
+    game.appendChild(coin);
+
+    let x = window.innerWidth;
+
+    function move() {
+      x -= speed;
+      coin.style.right = x + "px";
+
+      if (x < window.innerWidth - 120 && x > window.innerWidth - 160 && y > 80) {
+        score += 5;
+        scoreText.innerText = "Score: " + score;
+        coin.remove();
+        return;
+      }
+
+      if (x > -20) {
+        requestAnimationFrame(move);
+      } else {
+        coin.remove();
+      }
+    }
+    move();
+  }
+
+  function gameLoop() {
+    velocityY -= 1; // gravity
+    y += velocityY;
+
+    if (y <= 60) {
+      y = 60;
+      velocityY = 0;
+      jumping = false;
+    }
+
+    player.style.bottom = y + "px";
+
+    score++;
+    scoreText.innerText = "Score: " + score;
+
+    if (score % 300 === 0) speed++;
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.key === " " && !jumping) {
+      velocityY = 18;
+      jumping = true;
+    }
+  });
+
+  setInterval(spawnObstacle, 2000);
+  setInterval(spawnCoin, 3000);
+
+  gameLoop();
+</script>
+
+</body>
+</html>
